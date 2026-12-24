@@ -11,15 +11,16 @@
  function render(){var tb=document.querySelector('#reviewTable tbody');
   tb.innerHTML=rows.map(function(r){var iss=GradeValidator.validateRow(r);
    var cls=iss.some(function(i){return i==='超分'||i==='缺座號'})?'bad':(iss.length?'warn':'');
-   return '<tr class="'+cls+'"><td>'+(r.className||'')+'</td><td>'+(r.seat==null?'':r.seat)+'</td><td>'+(r.name||'')+'</td><td>'+(r.subject||'')+'</td><td>'+(r.score==null?'':r.score)+'</td><td>'+(r.confidence==null?'':r.confidence)+'</td><td>'+(iss.join('、')||'OK')+'</td></tr>'}).join('');}
+   return '<tr class="'+cls+'"><td>'+(r.className||'')+'</td><td>'+(r.seat==null?'':r.seat)+'</td><td>'+(r.name||'')+'</td><td>'+(r.subject||'')+'</td><td>'+(r.score==null?'':r.score)+'</td><td>'+(r.confidence==null?'':r.confidence)+'</td><td>'+(r.basis||'')+'</td><td>'+(iss.join('、')||'OK')+'</td></tr>'}).join('');}
  $('analyzeBtn').onclick=function(){
   if(!keyEl.value.trim()){$('status').textContent='請先填寫個人 Gemini API Key，已阻擋 AI 判讀。';return}
   if(!$('gasUrl').value.trim()){$('status').textContent='請先填個人 GAS Web App URL。';return}
   if(!files.length){$('status').textContent='請先選擇成績檔。';return}
   $('status').textContent='判讀中…';
-  Promise.all(files.map(FileIngest.read)).then(function(fs){
+  var rubricFiles=[].slice.call($('rubricFiles').files);
+  Promise.all(files.concat(rubricFiles).map(FileIngest.read)).then(function(fs){
    return SheetsClient.post($('gasUrl').value.trim(),{action:'analyze',apiToken:$('apiToken').value,
-    geminiApiKey:keyEl.value.trim(),files:fs});
+    geminiApiKey:keyEl.value.trim(),files:fs,rubric:{text:$('rubricText').value,scale:$('rubricScale').value}});
   }).then(function(d){if(!d.ok)throw new Error(d.error||'判讀失敗');
    rows=d.rows||[];requestId=SheetsClient.newRequestId();render();
    $('status').textContent='判讀完成 '+rows.length+' 列，請對帳後送出。';

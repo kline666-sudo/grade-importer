@@ -48,7 +48,7 @@
   var rubricFiles=[].slice.call($('rubricFiles').files);
   Promise.all(files.concat(rubricFiles).map(FileIngest.read)).then(function(fs){
    return SheetsClient.post($('gasUrl').value.trim(),{action:'analyze',apiToken:$('apiToken').value,
-    geminiApiKey:keyEl.value.trim(),files:fs,rubric:{text:$('rubricText').value,scale:$('rubricScale').value},calibration:$('calibration').value});
+    geminiApiKey:keyEl.value.trim(),files:fs,rubric:{text:$('rubricText').value,scale:$('rubricScale').value},calibration:$('calibration').value,className:$('className').value.trim()});
   }).then(function(d){if(!d.ok)throw new Error(d.error||'判讀失敗');
    rows=d.rows||[];requestId=SheetsClient.newRequestId();render();
    $('status').textContent='判讀完成 '+rows.length+' 列，請對帳後送出。';

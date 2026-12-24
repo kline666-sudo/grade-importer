@@ -34,7 +34,7 @@
   }).then(function(d){if(!d.ok)throw new Error(d.error||'判讀失敗');
    rows=d.rows||[];requestId=SheetsClient.newRequestId();render();
    $('status').textContent='判讀完成 '+rows.length+' 列，請對帳後送出。';
-  }).catch(function(e){$('status').textContent='失敗：'+e.message});};
+  }).catch(function(e){$('status').textContent='失敗：'+e.message+'（請確認 GAS URL 正確、部署存取權為「所有人」，圖片已自動壓縮）'});};
  $('submitBtn').onclick=function(){
   if(!rows.length){$('result').textContent='沒有可送出的資料。';return}
   var bad=rows.filter(function(r){return GradeValidator.validateRow(r).length});

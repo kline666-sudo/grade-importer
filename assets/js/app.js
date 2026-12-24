@@ -18,11 +18,25 @@
    $('status').textContent='全部設定已清除。';};
   $('fileInput').addEventListener('change',function(e){files=[].slice.call(e.target.files);
    $('fileList').textContent=files.map(function(f){return f.name}).join('、')});
- function render(){var tb=document.querySelector('#reviewTable tbody');
-  tb.innerHTML=rows.map(function(r){var iss=GradeValidator.validateRow(r);
-   var cls=iss.some(function(i){return i==='超分'||i==='缺座號'})?'bad':(iss.length?'warn':'');
-   return '<tr class="'+cls+'"><td>'+(r.className||'')+'</td><td>'+(r.seat==null?'':r.seat)+'</td><td>'+(r.name||'')+'</td><td>'+(r.subject||'')+'</td><td>'+(r.score==null?'':r.score)+'</td><td>'+(r.confidence==null?'':r.confidence)+'</td><td>'+(r.basis||'')+'</td><td>'+(iss.join('、')||'OK')+'</td></tr>'}).join('');}
- $('analyzeBtn').onclick=function(){
+ function gradeKeys(){var keys=[];rows.forEach(function(r){Object.keys(r.grades||{}).forEach(function(k){if(keys.indexOf(k)===-1)keys.push(k)})});return keys;}
+  function calibrationCheck(){var v=$('calibration').value.trim();if(!v||!rows.length)return '';
+   var m=v.match(/(\d+)\s*[：:]?\s*([\d.,\s]+)/);if(!m)return '校正格式無法解析';
+   var seat=m[1],vals=m[2].split(/[,,\s]+/).filter(Boolean).map(Number);
+   var first=rows.filter(function(r){return String(r.seat)===seat})[0];
+   if(!first)return '校正座號 '+seat+' 不在判讀結果中';
+   var got=gradeKeys().map(function(k){return first.grades[k]});
+   var ok=vals.length===got.length&&vals.every(function(x,i){return Number(got[i])===x});
+   return ok?'校正通過：座號'+seat+' 與老師提供分數一致':'校正不一致：座號'+seat+' 老師提供 '+vals.join(',')+'，判讀 '+got.join(',')+'，請檢查整批';}
+  function render(){var keys=gradeKeys();
+   document.getElementById('reviewHead').innerHTML='<tr><th>班級</th><th>座號</th><th>姓名</th>'+keys.map(function(k){return '<th>'+k+'</th>'}).join('')+'<th>信心</th><th>評分依據</th><th>狀態</th></tr>';
+   var tb=document.querySelector('#reviewTable tbody');
+   tb.innerHTML=rows.map(function(r){var iss=GradeValidator.validateRow(r);
+    var cls=iss.some(function(i){return i==='超分'||i==='缺座號'})?'bad':(iss.length?'warn':'');
+    return '<tr class="'+cls+'"><td>'+(r.className||'')+'</td><td>'+(r.seat==null?'':r.seat)+'</td><td>'+(r.name||'')+'</td>'+
+    keys.map(function(k){return '<td>'+(r.grades&&r.grades[k]!=null?r.grades[k]:'')+'</td>'}).join('')+
+    '<td>'+(r.confidence==null?'':r.confidence)+'</td><td>'+(r.basis||'')+'</td><td>'+(iss.join('、')||'OK')+'</td></tr>'}).join('');
+   var cc=calibrationCheck();if(cc)$('status').textContent=cc;}
+  $('analyzeBtn').onclick=function(){
   if(!keyEl.value.trim()){$('status').textContent='請先填寫個人 Gemini API Key，已阻擋 AI 判讀。';return}
   if(!$('gasUrl').value.trim()){$('status').textContent='請先填個人 GAS Web App URL。';return}
   if(!files.length){$('status').textContent='請先選擇成績檔。';return}
@@ -30,7 +44,7 @@
   var rubricFiles=[].slice.call($('rubricFiles').files);
   Promise.all(files.concat(rubricFiles).map(FileIngest.read)).then(function(fs){
    return SheetsClient.post($('gasUrl').value.trim(),{action:'analyze',apiToken:$('apiToken').value,
-    geminiApiKey:keyEl.value.trim(),files:fs,rubric:{text:$('rubricText').value,scale:$('rubricScale').value}});
+    geminiApiKey:keyEl.value.trim(),files:fs,rubric:{text:$('rubricText').value,scale:$('rubricScale').value},calibration:$('calibration').value});
   }).then(function(d){if(!d.ok)throw new Error(d.error||'判讀失敗');
    rows=d.rows||[];requestId=SheetsClient.newRequestId();render();
    $('status').textContent='判讀完成 '+rows.length+' 列，請對帳後送出。';

@@ -19,14 +19,18 @@
 <label>補充檔案（評分規準 PDF／照片，可多選）<input id="rubricFiles" type="file" accept="image/*,.pdf,.txt,.md" multiple></label>
 <p class="note">判讀時會連同評分依據一起送給 Gemini，作為個別評分的標準；規準內容不保存於網站。</p></section>
 
-<section class="card"><h2>3. 上傳成績檔</h2>
+<section class="card"><h2>3. 校正基準（第一位座號學生）</h2>
+<label>第一位座號學生的正確成績（老師提供，例：座號1，成績一95、成績二88）<input id="calibration" type="text" placeholder="座號1：95, 88, 92"></label>
+<p class="note">判讀結果會與此校正值比對；不一致時整批亮燈提醒，先檢查再送出。本次為一學期成績，一位學生多項成績，欄位自動生成（成績一、成績二…或依備註文字命名）。</p></section>
+
+<section class="card"><h2>4. 上傳成績檔</h2>
 <input id="fileInput" type="file" accept="image/*,.pdf" multiple>
 <div id="fileList" class="note"></div>
 <div class="btns"><button id="analyzeBtn" class="seg on">AI 判讀</button></div>
 <div id="status" class="note" role="status"></div></section>
 
-<section class="card"><h2>4. 對帳表（低信心／缺座號／超分亮燈）</h2>
-<div class="scroll"><table id="reviewTable"><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>科目</th><th>分數</th><th>信心</th><th>評分依據</th><th>狀態</th></tr></thead><tbody></tbody></table></div>
+<section class="card"><h2>5. 對帳表（低信心／缺座號／超分亮燈）</h2>
+<div class="scroll"><table id="reviewTable"><thead id="reviewHead"></thead><tbody></tbody></table></div>
 <div class="btns"><button id="submitBtn" class="seg on">確認送出寫入試算表</button></div>
 <div id="result" class="note"></div></section>
 </div>

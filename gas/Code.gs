@@ -22,8 +22,9 @@ function doPost(e) {
 
 function analyze_(payload) {
   if (!payload.geminiApiKey) return { ok: false, error: 'MISSING_GEMINI_KEY' };
-  var prompt = '你是成績表判讀器。從附件擷取每一列成績，只輸出 JSON 陣列，' +
-    '每列欄位：className, seat, name, grades（物件：一學期多項成績，鍵名依備註文字命名，如 平時/期中/期末；無備註則用 成績一、成績二…依序），confidence(0-1), basis（給分理由）。無法確定填 null，不要猜。' +
+  var prompt = '你是成績表判讀器。附件是整班一學期成績表（可能橫置，請先轉正理解）。必須擷取每一位學生一列、座號由小到大，不可只回傳校正的那一位；校正值只用來校準尺度。只輸出 JSON 陣列，' +
+    (payload.className ? 'className 一律填「' + payload.className + '」。' : '') +
+    '每列欄位：className, seat, name（學生姓名，務必從成績表姓名欄逐字擷取，不可省略或留空；看不清填 null 並降低 confidence）， grades（物件：一學期多項成績，鍵名依備註文字命名，如 平時/期中/期末；無備註則用 成績一、成績二…依序），confidence(0-1), basis（給分理由）。無法確定填 null，不要猜。' +
     (payload.calibration ? '\n校正基準（老師提供第一位座號學生正確成績）：' + payload.calibration + '。請以此校準判讀尺度，該生分數須與校正值一致。' : '') +
     (payload.rubric && (payload.rubric.text || payload.rubric.scale) ? '\n老師提供的評分依據：' + (payload.rubric.text || '') + '\n評分標準表：' + (payload.rubric.scale || '') + '\n請依此標準逐項給分，並在 basis 說明扣分或給分依據。附件中若有評分規準檔案，一併依其標準。' : '');
   var parts = [{ text: prompt }];
@@ -31,7 +32,7 @@ function analyze_(payload) {
     parts.push({ inlineData: { mimeType: f.mimeType, data: f.data } });
   });
   var res = UrlFetchApp.fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
     {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { 'x-goog-api-key': payload.geminiApiKey },

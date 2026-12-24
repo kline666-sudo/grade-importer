@@ -20,7 +20,8 @@ function doPost(e) {
 function analyze_(payload) {
   if (!payload.geminiApiKey) return { ok: false, error: 'MISSING_GEMINI_KEY' };
   var prompt = '你是成績表判讀器。從附件擷取每一列成績，只輸出 JSON 陣列，' +
-    '每列欄位：className, seat, name, subject, score, confidence(0-1), basis（依評分依據的給分理由）。無法確定填 null，不要猜。' +
+    '每列欄位：className, seat, name, grades（物件：一學期多項成績，鍵名依備註文字命名，如 平時/期中/期末；無備註則用 成績一、成績二…依序），confidence(0-1), basis（給分理由）。無法確定填 null，不要猜。' +
+    (payload.calibration ? '\n校正基準（老師提供第一位座號學生正確成績）：' + payload.calibration + '。請以此校準判讀尺度，該生分數須與校正值一致。' : '') +
     (payload.rubric && (payload.rubric.text || payload.rubric.scale) ? '\n老師提供的評分依據：' + (payload.rubric.text || '') + '\n評分標準表：' + (payload.rubric.scale || '') + '\n請依此標準逐項給分，並在 basis 說明扣分或給分依據。附件中若有評分規準檔案，一併依其標準。' : '');
   var parts = [{ text: prompt }];
   (payload.files || []).forEach(function (f) {
@@ -58,19 +59,24 @@ function write_(payload) {
     if (!sheet) {
       var tpl = ss.getSheetByName('TEMPLATE');
       sheet = tpl ? tpl.copyTo(ss).setName(className) : ss.insertSheet(className);
-      if (!tpl) sheet.appendRow(['座號', '姓名', '科目', '分數', '備註']);
+      if (!tpl) sheet.appendRow(['座號', '姓名']);
     }
+    var header = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 2)).getValues()[0];
+    Object.keys(row.grades || {}).forEach(function (k) {
+      if (header.indexOf(k) === -1) { header.push(k); sheet.getRange(1, header.length).setValue(k); }
+    });
+    if (header.indexOf('評分依據') === -1) { header.push('評分依據'); sheet.getRange(1, header.length).setValue('評分依據'); }
     var values = sheet.getDataRange().getValues();
     var found = -1;
     for (var i = 1; i < values.length; i++) {
-      if (String(values[i][0]) === String(row.seat) && String(values[i][2]) === String(row.subject || '')) { found = i + 1; break; }
+      if (String(values[i][0]) === String(row.seat)) { found = i + 1; break; }
     }
-    if (found > 0) {
-      sheet.getRange(found, 2).setValue(row.name || values[found - 1][1]);
-      sheet.getRange(found, 4).setValue(row.score);
-    } else {
-      sheet.appendRow([row.seat, row.name || '', row.subject || '', row.score, row.basis || '']);
-    }
+    var line = found > 0 ? values[found - 1].slice() : [];
+    line[0] = row.seat; line[1] = row.name || line[1] || '';
+    Object.keys(row.grades || {}).forEach(function (k) { line[header.indexOf(k)] = row.grades[k]; });
+    line[header.indexOf('評分依據')] = row.basis || '';
+    if (found > 0) sheet.getRange(found, 1, 1, header.length).setValues([line.slice(0, header.length)]);
+    else sheet.appendRow(line);
     written++;
   });
   audit.appendRow([payload.requestId, new Date(), written]);

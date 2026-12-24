@@ -2,6 +2,8 @@
 // Script Properties 必設：API_TOKEN；建議：ALLOWED_SPREADSHEET_IDS（逗號分隔）
 // geminiApiKey 只在當次請求記憶體使用，嚴禁寫入 log／試算表／錯誤訊息。
 
+function doGet() { return json_({ ok: true, service: 'grade-importer' }); }
+
 function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
@@ -9,6 +11,7 @@ function doPost(e) {
     if (!props.getProperty('API_TOKEN') || payload.apiToken !== props.getProperty('API_TOKEN')) {
       return json_({ ok: false, error: 'UNAUTHORIZED' });
     }
+    if (payload.action === 'ping') return json_({ ok: true, pong: true });
     if (payload.action === 'analyze') return json_(analyze_(payload));
     if (payload.action === 'write') return json_(write_(payload));
     return json_({ ok: false, error: 'UNKNOWN_ACTION' });

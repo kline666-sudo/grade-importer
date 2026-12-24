@@ -58,7 +58,7 @@
   var bad=rows.filter(function(r){return GradeValidator.validateRow(r).length});
   if(bad.length&&!confirm('有 '+bad.length+' 列亮燈，仍要送出？'))return;
   SheetsClient.post($('gasUrl').value.trim(),{action:'write',apiToken:$('apiToken').value,
-   requestId:requestId||SheetsClient.newRequestId(),rows:rows})
+   requestId:SheetsClient.newRequestId(),rows:rows})
   .then(function(d){$('result').textContent=d.ok?('寫入完成：'+JSON.stringify(d.summary)):'失敗：'+(d.error||'未知')})
   .catch(function(e){$('result').textContent='失敗：'+e.message});};
 })();

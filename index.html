@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成績匯入系統</title>
+<link rel="stylesheet" href="assets/css/styles.css?v=20261224">
+</head><body><div class="wrap">
+<header><h1>成績匯入系統</h1><p class="sub">成績 PDF／照片 → Gemini 判讀 → 對帳確認 → 寫入 Google 試算表（依班級分頁、座號 upsert）</p></header>
+
+<section class="card"><h2>1. 個人設定（不保存金鑰）</h2>
+<label>個人 GAS Web App URL<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+<label>API Token<input id="apiToken" type="password" autocomplete="off"></label>
+<label>個人 Gemini API Key<input id="geminiKey" type="password" autocomplete="off" placeholder="只存 sessionStorage，關分頁即清除"></label>
+<div class="btns"><button id="toggleKey" class="seg">顯示／隱藏 Key</button><button id="clearKey" class="seg">一鍵清除 Key</button></div>
+<p class="note">金鑰不寫入 localStorage、URL 或任何檔案；未填 Key 時阻擋 AI 判讀。</p></section>
+
+<section class="card"><h2>2. 上傳成績檔</h2>
+<input id="fileInput" type="file" accept="image/*,.pdf" multiple>
+<div id="fileList" class="note"></div>
+<div class="btns"><button id="analyzeBtn" class="seg on">AI 判讀</button></div>
+<div id="status" class="note" role="status"></div></section>
+
+<section class="card"><h2>3. 對帳表（低信心／缺座號／超分亮燈）</h2>
+<div class="scroll"><table id="reviewTable"><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>科目</th><th>分數</th><th>信心</th><th>狀態</th></tr></thead><tbody></tbody></table></div>
+<div class="btns"><button id="submitBtn" class="seg on">確認送出寫入試算表</button></div>
+<div id="result" class="note"></div></section>
+</div>
+<script src="assets/js/validator.js?v=20261224"></script>
+<script src="assets/js/file-ingest.js?v=20261224"></script>
+<script src="assets/js/sheets-client.js?v=20261224"></script>
+<script src="assets/js/app.js?v=20261224"></script>
+</body></html>

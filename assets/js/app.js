@@ -36,6 +36,10 @@
     keys.map(function(k){return '<td>'+(r.grades&&r.grades[k]!=null?r.grades[k]:'')+'</td>'}).join('')+
     '<td>'+(r.confidence==null?'':r.confidence)+'</td><td>'+(r.basis||'')+'</td><td>'+(iss.join('、')||'OK')+'</td></tr>'}).join('');
    var cc=calibrationCheck();if(cc)$('status').textContent=cc;}
+  $('pingBtn').onclick=function(){
+   SheetsClient.post($('gasUrl').value.trim(),{action:'ping',apiToken:$('apiToken').value.trim()})
+   .then(function(r){$('status').textContent='連線測試：'+JSON.stringify(r)})
+   .catch(function(e){$('status').textContent='連線測試失敗：'+e.message});};
   $('analyzeBtn').onclick=function(){
   if(!keyEl.value.trim()){$('status').textContent='請先填寫個人 Gemini API Key，已阻擋 AI 判讀。';return}
   if(!$('gasUrl').value.trim()){$('status').textContent='請先填個人 GAS Web App URL。';return}

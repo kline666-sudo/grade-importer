@@ -13,14 +13,20 @@
 <div class="btns"><button id="toggleKey" class="seg">顯示／隱藏 Key</button><button id="clearKey" class="seg">一鍵清除 Key</button></div>
 <p class="note">金鑰不寫入 localStorage、URL 或任何檔案；未填 Key 時阻擋 AI 判讀。</p></section>
 
-<section class="card"><h2>2. 上傳成績檔</h2>
+<section class="card"><h2>2. 評分依據與標準（老師提供）</h2>
+<label>評分說明／依據<textarea id="rubricText" rows="5" placeholder="例：國語期中考，滿分100。選擇題每題2分共40分，閱讀測驗30分，作文30分（內容12、結構8、字詞6、標點4）。錯別字每字扣0.5分，上限5分。"></textarea></label>
+<label>評分標準表（可貼上級距）<textarea id="rubricScale" rows="4" placeholder="例：90-100 優、80-89 甲、70-79 乙、60-69 丙、60以下 丁；或各題配分表"></textarea></label>
+<label>補充檔案（評分規準 PDF／照片，可多選）<input id="rubricFiles" type="file" accept="image/*,.pdf,.txt,.md" multiple></label>
+<p class="note">判讀時會連同評分依據一起送給 Gemini，作為個別評分的標準；規準內容不保存於網站。</p></section>
+
+<section class="card"><h2>3. 上傳成績檔</h2>
 <input id="fileInput" type="file" accept="image/*,.pdf" multiple>
 <div id="fileList" class="note"></div>
 <div class="btns"><button id="analyzeBtn" class="seg on">AI 判讀</button></div>
 <div id="status" class="note" role="status"></div></section>
 
-<section class="card"><h2>3. 對帳表（低信心／缺座號／超分亮燈）</h2>
-<div class="scroll"><table id="reviewTable"><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>科目</th><th>分數</th><th>信心</th><th>狀態</th></tr></thead><tbody></tbody></table></div>
+<section class="card"><h2>4. 對帳表（低信心／缺座號／超分亮燈）</h2>
+<div class="scroll"><table id="reviewTable"><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>科目</th><th>分數</th><th>信心</th><th>評分依據</th><th>狀態</th></tr></thead><tbody></tbody></table></div>
 <div class="btns"><button id="submitBtn" class="seg on">確認送出寫入試算表</button></div>
 <div id="result" class="note"></div></section>
 </div>

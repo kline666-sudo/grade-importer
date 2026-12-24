@@ -20,7 +20,8 @@ function doPost(e) {
 function analyze_(payload) {
   if (!payload.geminiApiKey) return { ok: false, error: 'MISSING_GEMINI_KEY' };
   var prompt = '你是成績表判讀器。從附件擷取每一列成績，只輸出 JSON 陣列，' +
-    '每列欄位：className, seat, name, subject, score, confidence(0-1)。無法確定填 null，不要猜。';
+    '每列欄位：className, seat, name, subject, score, confidence(0-1), basis（依評分依據的給分理由）。無法確定填 null，不要猜。' +
+    (payload.rubric && (payload.rubric.text || payload.rubric.scale) ? '\n老師提供的評分依據：' + (payload.rubric.text || '') + '\n評分標準表：' + (payload.rubric.scale || '') + '\n請依此標準逐項給分，並在 basis 說明扣分或給分依據。附件中若有評分規準檔案，一併依其標準。' : '');
   var parts = [{ text: prompt }];
   (payload.files || []).forEach(function (f) {
     parts.push({ inlineData: { mimeType: f.mimeType, data: f.data } });
@@ -68,7 +69,7 @@ function write_(payload) {
       sheet.getRange(found, 2).setValue(row.name || values[found - 1][1]);
       sheet.getRange(found, 4).setValue(row.score);
     } else {
-      sheet.appendRow([row.seat, row.name || '', row.subject || '', row.score, '']);
+      sheet.appendRow([row.seat, row.name || '', row.subject || '', row.score, row.basis || '']);
     }
     written++;
   });

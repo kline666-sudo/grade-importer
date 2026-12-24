@@ -2,11 +2,21 @@
  var rows=[],files=[],requestId=null;
  var $=function(id){return document.getElementById(id)};
  var keyEl=$('geminiKey');
- keyEl.value=sessionStorage.getItem('geminiApiKey')||'';
+ try{var saved=JSON.parse(localStorage.getItem('gradeImporterSettings')||'{}');
+   if(saved.gasUrl)$('gasUrl').value=saved.gasUrl;
+   if(saved.geminiApiKey)keyEl.value=saved.geminiApiKey;}catch(e){}
+  if(!keyEl.value)keyEl.value=sessionStorage.getItem('geminiApiKey')||'';
  keyEl.addEventListener('change',function(){sessionStorage.setItem('geminiApiKey',keyEl.value.trim())});
  $('toggleKey').onclick=function(){keyEl.type=keyEl.type==='password'?'text':'password'};
  $('clearKey').onclick=function(){keyEl.value='';sessionStorage.removeItem('geminiApiKey');$('status').textContent='Key 已清除'};
- $('fileInput').addEventListener('change',function(e){files=[].slice.call(e.target.files);
+ $('saveSettings').onclick=function(){
+   localStorage.setItem('gradeImporterSettings',JSON.stringify({gasUrl:$('gasUrl').value.trim(),geminiApiKey:keyEl.value.trim()}));
+   $('status').textContent='設定已儲存，下次開啟自動帶入。';};
+  $('clearSettings').onclick=function(){
+   localStorage.removeItem('gradeImporterSettings');sessionStorage.removeItem('geminiApiKey');
+   $('gasUrl').value='';keyEl.value='';$('apiToken').value='';
+   $('status').textContent='全部設定已清除。';};
+  $('fileInput').addEventListener('change',function(e){files=[].slice.call(e.target.files);
    $('fileList').textContent=files.map(function(f){return f.name}).join('、')});
  function render(){var tb=document.querySelector('#reviewTable tbody');
   tb.innerHTML=rows.map(function(r){var iss=GradeValidator.validateRow(r);
